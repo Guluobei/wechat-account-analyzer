@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公众号诊断报告 - {{ACCOUNT_NAME}}</title>
+  <style>
+    /* ===== 颜色变量定义 ===== */
+    :root {
+      /* 等级颜色 */
+      --grade-a: #2ecc71;  /* 优秀-绿色 */
+      --grade-b: #3498db;  /* 良好-蓝色 */
+      --grade-c: #f39c12;  /* 待改进-黄色 */
+      --grade-d: #e74c3c;  /* 不足-红色 */
+
+      /* 问题严重度颜色 */
+      --p0-color: #e74c3c;  /* P0-红色 */
+      --p1-color: #f39c12;  /* P1-黄色 */
+      --p2-color: #3498db;  /* P2-蓝色 */
+
+      /* 主题色 */
+      --primary: #2c3e50;
+      --primary-light: #ecf0f1;
+      --accent: #3498db;
+      --success: #2ecc71;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+
+      /* 背景色 */
+      --bg-body: #f5f6fa;
+      --bg-card: #ffffff;
+      --bg-highlight: #e8f8f0;
+      --bg-quickwin: #fff9e6;
+
+      /* 文字色 */
+      --text-primary: #2c3e50;
+      --text-secondary: #7f8c8d;
+      --text-light: #bdc3c7;
+
+      /* 边框 */
+      --border-light: #ecf0f1;
+      --border-highlight: #2ecc71;
+
+      /* 阴影 */
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      --shadow-hover: 0 4px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ===== 全局样式 ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans CJK SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.8;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    /* ===== 区块通用样式 ===== */
+    .section {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* ===== 区块1：诊断依据卡 ===== */
+    .diagnosis-card {
+      background: linear-gradient(135deg, var(--primary) 0%, #34495e 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .diagnosis-card .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .diagnosis-card .card-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .diagnosis-card .card-date {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .diagnosis-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .diagnosis-meta .meta-item {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .diagnosis-meta .meta-label {
+      font-size: 13px;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .diagnosis-meta .meta-value {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    /* ===== 区块2：综合评分总览 ===== */
+    .score-overview {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .score-big {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .score-big .score-number {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--primary);
+    }
+
+    .score-big .score-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 20px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 12px;
+    }
+
+    .grade-a { background: var(--grade-a); }
+    .grade-b { background: var(--grade-b); }
+    .grade-c { background: var(--grade-c); }
+    .grade-d { background: var(--grade-d); }
+
+    .grade-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .score-breakdown {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .score-breakdown table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .score-breakdown th,
+    .score-breakdown td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .score-breakdown th {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .score-breakdown td {
+      font-size: 15px;
+    }
+
+    .score-bar {
+      display: inline-block;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    /* ===== 区块3：雷达图 ===== */
+    .radar-section {
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .radar-chart {
+      flex-shrink: 0;
+    }
+
+    .radar-details {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .radar-details .detail-item {
+      margin-bottom: 16px;
+    }
+
+    .radar-details .detail-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .radar-details .detail-score {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .radar-details .detail-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ===== 区块4：问题清单 ===== */
+    .issue-group {
+      margin-bottom: 24px;
+    }
+
+    .issue-group-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .severity-tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .tag-p0 { background: var(--p0-color); }
+    .tag-p1 { background: var(--p1-color); }
+    .tag-p2 { background: var(--p2-color); }
+
+    .issue-card {
+      background: var(--bg-body);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--text-light);
+    }
+
+    .issue-card.p0 { border-left-color: var(--p0-color); }
+    .issue-card.p1 { border-left-color: var(--p1-color); }
+    .issue-card.p2 { border-left-color: var(--p2-color); }
+
+    .issue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .issue-id {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .issue-dimension {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .issue-desc {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .issue-detail {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .issue-detail .detail-key {
+      color: var(--text-secondary);
+    }
+
+    .issue-detail .detail-val {
+      font-weight: 600;
+    }
+
+    /* ===== 区块5：改进建议 ===== */
+    .recommendation-strategic {
+      background: var(--primary-light);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+
+    .recommendation-strategic .rec-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .recommendation-strategic .rec-id {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .recommendation-strategic .rec-direction {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .recommendation-strategic .rec-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .recommendation-tactical {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      margin-left: 24px;
+    }
+
+    .quickwin-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-quickwin);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+
+    /* ===== 区块6：亮点清单 ===== */
+    .highlight-card {
+      background: var(--bg-highlight);
+      border-left: 4px solid var(--border-highlight);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+
+    .highlight-card .highlight-dimension {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    .highlight-card .highlight-desc {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .highlight-card .highlight-evidence {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== 附录 ===== */
+    .appendix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .appendix-table th,
+    .appendix-table td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .appendix-table th {
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+
+    .appendix-table tr:nth-child(even) {
+      background: var(--bg-body);
+    }
+
+    /* ===== 页脚 ===== */
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-light);
+      padding: 24px 0;
+    }
+
+    /* ===== 移动端适配 ===== */
+    @media (max-width: 768px) {
+      .container {
+        padding: 16px 12px 40px;
+      }
+
+      .section {
+        padding: 20px 16px;
+      }
+
+      .diagnosis-card {
+        padding: 20px 16px;
+      }
+
+      .diagnosis-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .score-overview {
+        flex-direction: column;
+        gap: 24px;
+        align-items: center;
+      }
+
+      .score-big .score-number {
+        font-size: 48px;
+      }
+
+      .radar-section {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .radar-chart svg {
+        max-width: 100%;
+        height: auto;
+      }
+
+      .issue-detail {
+        grid-template-columns: 1fr;
+      }
+
+      .recommendation-strategic .rec-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .recommendation-tactical {
+        margin-left: 0;
+      }
+
+      .section-title {
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        font-size: 14px;
+      }
+
+      .score-big .score-number {
+        font-size: 40px;
+      }
+
+      .grade-badge {
+        font-size: 16px;
+        padding: 4px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- ===== 区块1：诊断依据卡 ===== -->
+    <div class="diagnosis-card">
+      <div class="card-header">
+        <div class="card-title">公众号诊断报告 - {{ACCOUNT_NAME}}</div>
+        <div class="card-date">报告日期：{{REPORT_DATE}}</div>
+      </div>
+      <div class="diagnosis-meta">
+        <div class="meta-item">
+          <div class="meta-label">诊断级别</div>
+          <div class="meta-value">{{DIAGNOSIS_LEVEL}}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">样本量</div>
+          <div class="meta-value">{{SAMPLE_COUNT}} 篇文章</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">时间范围</div>
+          <div class="meta-value">{{TIME_RANGE}}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">对标基准</div>
+          <div class="meta-value">{{BENCHMARK_SOURCE}}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">置信度</div>
+          <div class="meta-value">{{CONFIDENCE}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 区块2：综合评分总览 ===== -->
+    <div class="section">
+      <div class="section-title">综合评分总览</div>
+      <div class="score-overview">
+        <div class="score-big">
+          <div class="score-number">{{OVERALL_SCORE}}</div>
+          <div class="score-label">综合得分</div>
+          <div class="grade-badge grade-{{GRADE}}">{{GRADE}} 级</div>
+          <div class="grade-desc">{{GRADE_DESC}}</div>
+        </div>
+        <div class="score-breakdown">
+          <table>
+            <thead>
+              <tr>
+                <th>维度</th>
+                <th>得分</th>
+                <th>权重</th>
+                <th>加权得分</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>内容质量</td>
+                <td><span class="score-bar" style="width:{{CONTENT_SCORE}}px"></span>{{CONTENT_SCORE}}</td>
+                <td>35%</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>发布表现</td>
+                <td><span class="score-bar" style="width:{{PERFORMANCE_SCORE}}px"></span>{{PERFORMANCE_SCORE}}</td>
+                <td>35%</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>账号定位</td>
+                <td><span class="score-bar" style="width:{{POSITIONING_SCORE}}px"></span>{{POSITIONING_SCORE}}</td>
+                <td>30%</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 区块3：各维度评分（雷达图） ===== -->
+    <div class="section">
+      <div class="section-title">各维度评分</div>
+      <div class="radar-section">
+        <div class="radar-chart">
+          <!--
+            SVG 雷达图 - 坐标计算说明
+            ==========================================
+            圆心: (150, 150)
+            最大半径: R = 120
+            三个维度，间隔 120 度:
+
+            维度1 - 内容质量: 角度 = -90度 (正上方)
+              x = 150 + R * (score/100) * cos(-90°) = 150 + 0 = 150
+              y = 150 + R * (score/100) * sin(-90°) = 150 - R * (score/100)
+
+            维度2 - 发布表现: 角度 = 30度 (右下方)
+              x = 150 + R * (score/100) * cos(30°) = 150 + R * (score/100) * 0.866
+              y = 150 + R * (score/100) * sin(30°) = 150 + R * (score/100) * 0.5
+
+            维度3 - 账号定位: 角度 = 150度 (左下方)
+              x = 150 + R * (score/100) * cos(150°) = 150 - R * (score/100) * 0.866
+              y = 150 + R * (score/100) * sin(150°) = 150 + R * (score/100) * 0.5
+
+            坐标轴端点 (满分100):
+              内容质量(100): (150, 30)
+              发布表现(100): (150 + 120*0.866, 150 + 120*0.5) = (253.9, 210)
+              账号定位(100): (150 - 120*0.866, 150 + 120*0.5) = (46.1, 210)
+
+            示例 - 得分(72, 65, 68):
+              内容质量(72): (150, 150 - 120*0.72) = (150, 63.6)
+              发布表现(65): (150 + 120*0.65*0.866, 150 + 120*0.65*0.5) = (217.5, 189)
+              账号定位(68): (150 - 120*0.68*0.866, 150 + 120*0.68*0.5) = (79.4, 190.8)
+
+            使用时: 将 CONTENT_SCORE/PERFORMANCE_SCORE/POSITIONING_SCORE 代入计算
+            更新 polygon 的 points 属性为计算后的三个坐标
+          -->
+          <svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- 背景圆环（4层，25/50/75/100） -->
+            <polygon points="150,120 176,135 150,150 124,135" fill="none" stroke="#ecf0f1" stroke-width="1" transform="rotate(-90 150 150)"/>
+            <polygon points="150,90 202,120 150,150 98,120" fill="none" stroke="#ecf0f1" stroke-width="1" transform="rotate(-90 150 150)"/>
+            <polygon points="150,60 228,105 150,150 72,105" fill="none" stroke="#ecf0f1" stroke-width="1" transform="rotate(-90 150 150)"/>
+            <polygon points="150,30 253.9,210 150,150 46.1,210" fill="none" stroke="#bdc3c7" stroke-width="1.5" transform="rotate(-90 150 150)"/>
+
+            <!-- 坐标轴 -->
+            <line x1="150" y1="150" x2="150" y2="30" stroke="#bdc3c7" stroke-width="1"/>
+            <line x1="150" y1="150" x2="253.9" y2="210" stroke="#bdc3c7" stroke-width="1"/>
+            <line x1="150" y1="150" x2="46.1" y2="210" stroke="#bdc3c7" stroke-width="1"/>
+
+            <!-- 得分多边形（替换 points 为实际计算坐标） -->
+            <polygon points="150,63.6 217.5,189 79.4,190.8"
+                     fill="rgba(52, 152, 219, 0.2)"
+                     stroke="#3498db"
+                     stroke-width="2"/>
+
+            <!-- 得分点 -->
+            <circle cx="150" cy="63.6" r="4" fill="#3498db"/>
+            <circle cx="217.5" cy="189" r="4" fill="#3498db"/>
+            <circle cx="79.4" cy="190.8" r="4" fill="#3498db"/>
+
+            <!-- 维度标签 -->
+            <text x="150" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e50">内容质量</text>
+            <text x="270" y="225" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e50">发布表现</text>
+            <text x="30" y="225" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e50">账号定位</text>
+
+            <!-- 得分标注 -->
+            <text x="150" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#3498db">{{CONTENT_SCORE}}</text>
+            <text x="225" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#3498db">{{PERFORMANCE_SCORE}}</text>
+            <text x="72" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#3498db">{{POSITIONING_SCORE}}</text>
+          </svg>
+        </div>
+        <div class="radar-details">
+          <div class="detail-item">
+            <div class="detail-label">内容质量</div>
+            <div class="detail-score">{{CONTENT_SCORE}} / 100</div>
+            <div class="detail-sub">标题分析 + 正文结构 + 选题方向</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">发布表现</div>
+            <div class="detail-score">{{PERFORMANCE_SCORE}} / 100</div>
+            <div class="detail-sub">发布节奏 + 互动数据</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">账号定位</div>
+            <div class="detail-score">{{POSITIONING_SCORE}} / 100</div>
+            <div class="detail-sub">清晰度 + 人群 + 调性 + 差异化</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 区块4：问题清单 ===== -->
+    <div class="section">
+      <div class="section-title">问题清单</div>
+      {{ISSUES_HTML}}
+    </div>
+
+    <!-- ===== 区块5：改进建议 ===== -->
+    <div class="section">
+      <div class="section-title">改进建议</div>
+      {{RECOMMENDATIONS_HTML}}
+    </div>
+
+    <!-- ===== 区块6：亮点清单 ===== -->
+    <div class="section">
+      <div class="section-title">亮点清单</div>
+      {{HIGHLIGHTS_HTML}}
+    </div>
+
+    <!-- ===== 附录：数据明细 ===== -->
+    <div class="section">
+      <div class="section-title">附录：数据明细</div>
+      <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+        以下为本次诊断的数据明细，供参考和存档。
+      </p>
+      <table class="appendix-table">
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>文章标题</th>
+            <th>发布时间</th>
+            <th>字数</th>
+            <th>阅读量</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="5" style="text-align:center; color:var(--text-light);">详见诊断报告完整数据明细</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== 页脚 ===== -->
+    <div class="footer">
+      <p>本报告由微信公众号运营分析诊断 Skill (v1.1.0) 自动生成</p>
+      <p>报告日期：{{REPORT_DATE}} | 诊断级别：{{DIAGNOSIS_LEVEL}}</p>
+    </div>
+
+  </div>
+</body>
+</html>

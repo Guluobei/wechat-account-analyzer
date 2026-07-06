@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公众号诊断报告 - 科技前沿</title>
+  <style>
+    :root {
+      --grade-a: #2ecc71;
+      --grade-b: #3498db;
+      --grade-c: #f39c12;
+      --grade-d: #e74c3c;
+      --p0-color: #e74c3c;
+      --p1-color: #f39c12;
+      --p2-color: #3498db;
+      --primary: #2c3e50;
+      --primary-light: #ecf0f1;
+      --accent: #3498db;
+      --success: #2ecc71;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --bg-body: #f5f6fa;
+      --bg-card: #ffffff;
+      --bg-highlight: #e8f8f0;
+      --bg-quickwin: #fff9e6;
+      --text-primary: #2c3e50;
+      --text-secondary: #7f8c8d;
+      --text-light: #bdc3c7;
+      --border-light: #ecf0f1;
+      --border-highlight: #2ecc71;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans CJK SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.8;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+    .section {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .section-title {
+      font-size: 20px; font-weight: 700; color: var(--primary);
+      margin-bottom: 20px; padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::before {
+      content: ''; display: inline-block; width: 4px; height: 20px;
+      background: var(--accent); border-radius: 2px;
+    }
+    .diagnosis-card {
+      background: linear-gradient(135deg, var(--primary) 0%, #34495e 100%);
+      color: #fff; border-radius: 12px; padding: 28px 32px;
+      margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .diagnosis-card .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    .diagnosis-card .card-title { font-size: 22px; font-weight: 700; }
+    .diagnosis-card .card-date { font-size: 14px; opacity: 0.8; }
+    .diagnosis-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .diagnosis-meta .meta-item { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 12px 16px; }
+    .diagnosis-meta .meta-label { font-size: 13px; opacity: 0.7; margin-bottom: 4px; }
+    .diagnosis-meta .meta-value { font-size: 15px; font-weight: 600; }
+    .score-overview { display: flex; align-items: center; gap: 40px; flex-wrap: wrap; }
+    .score-big { text-align: center; flex-shrink: 0; }
+    .score-big .score-number { font-size: 64px; font-weight: 800; line-height: 1; color: var(--primary); }
+    .score-big .score-label { font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
+    .grade-badge {
+      display: inline-block; padding: 6px 20px; border-radius: 20px;
+      font-size: 18px; font-weight: 700; color: #fff; margin-top: 12px;
+    }
+    .grade-b { background: var(--grade-b); }
+    .grade-desc { font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
+    .score-breakdown { flex: 1; min-width: 280px; }
+    .score-breakdown table { width: 100%; border-collapse: collapse; }
+    .score-breakdown th, .score-breakdown td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-light); }
+    .score-breakdown th { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+    .score-bar {
+      display: inline-block; height: 8px; border-radius: 4px;
+      background: var(--accent); vertical-align: middle; margin-right: 8px;
+    }
+    .radar-section { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; }
+    .radar-chart { flex-shrink: 0; }
+    .radar-details { flex: 1; min-width: 280px; }
+    .radar-details .detail-item { margin-bottom: 16px; }
+    .radar-details .detail-label { font-size: 14px; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
+    .radar-details .detail-score { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .radar-details .detail-sub { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+    .issue-group { margin-bottom: 24px; }
+    .issue-group-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .severity-tag { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; color: #fff; }
+    .tag-p0 { background: var(--p0-color); }
+    .tag-p1 { background: var(--p1-color); }
+    .tag-p2 { background: var(--p2-color); }
+    .issue-card { background: var(--bg-body); border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; border-left: 4px solid var(--text-light); }
+    .issue-card.p0 { border-left-color: var(--p0-color); }
+    .issue-card.p1 { border-left-color: var(--p1-color); }
+    .issue-card.p2 { border-left-color: var(--p2-color); }
+    .issue-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+    .issue-id { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+    .issue-dimension { font-size: 13px; color: var(--text-secondary); }
+    .issue-desc { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .issue-detail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 13px; }
+    .issue-detail .detail-key { color: var(--text-secondary); }
+    .issue-detail .detail-val { font-weight: 600; }
+    .recommendation-strategic { background: var(--primary-light); border-radius: 8px; padding: 20px 24px; margin-bottom: 16px; }
+    .recommendation-strategic .rec-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .recommendation-strategic .rec-id { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .recommendation-strategic .rec-direction { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .recommendation-strategic .rec-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 13px; }
+    .recommendation-tactical { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; margin-left: 24px; }
+    .quickwin-badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; background: var(--bg-quickwin); color: var(--warning); border: 1px solid var(--warning); }
+    .highlight-card { background: var(--bg-highlight); border-left: 4px solid var(--border-highlight); border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; }
+    .highlight-card .highlight-dimension { font-size: 13px; font-weight: 700; color: var(--success); margin-bottom: 4px; }
+    .highlight-card .highlight-desc { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .highlight-card .highlight-evidence { font-size: 13px; color: var(--text-secondary); }
+    .appendix-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .appendix-table th, .appendix-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border-light); }
+    .appendix-table th { background: var(--primary-light); font-weight: 600; }
+    .appendix-table tr:nth-child(even) { background: var(--bg-body); }
+    .footer { text-align: center; font-size: 13px; color: var(--text-light); padding: 24px 0; }
+    @media (max-width: 768px) {
+      .container { padding: 16px 12px 40px; }
+      .section { padding: 20px 16px; }
+      .diagnosis-card { padding: 20px 16px; }
+      .diagnosis-meta { grid-template-columns: 1fr; }
+      .score-overview { flex-direction: column; gap: 24px; align-items: center; }
+      .score-big .score-number { font-size: 48px; }
+      .radar-section { flex-direction: column; align-items: center; }
+      .radar-chart svg { max-width: 100%; height: auto; }
+      .issue-detail { grid-template-columns: 1fr; }
+      .recommendation-strategic .rec-meta { grid-template-columns: 1fr; }
+      .recommendation-tactical { margin-left: 0; }
+      .section-title { font-size: 18px; }
+    }
+    @media (max-width: 480px) {
+      body { font-size: 14px; }
+      .score-big .score-number { font-size: 40px; }
+      .grade-badge { font-size: 16px; padding: 4px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 区块1：诊断依据卡 -->
+    <div class="diagnosis-card">
+      <div class="card-header">
+        <div class="card-title">公众号诊断报告 - 科技前沿</div>
+        <div class="card-date">报告日期：2026-07-06</div>
+      </div>
+      <div class="diagnosis-meta">
+        <div class="meta-item">
+          <div class="meta-label">诊断级别</div>
+          <div class="meta-value">标准诊断</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">样本量</div>
+          <div class="meta-value">18 篇文章</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">时间范围</div>
+          <div class="meta-value">2026-05-01 ~ 2026-06-30</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">对标基准</div>
+          <div class="meta-value">行业基准 + 自身环比</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">置信度</div>
+          <div class="meta-value">中（缺少完读率数据，互动分析基于阅读量+点赞）</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 区块2：综合评分总览 -->
+    <div class="section">
+      <div class="section-title">综合评分总览</div>
+      <div class="score-overview">
+        <div class="score-big">
+          <div class="score-number">78</div>
+          <div class="score-label">综合得分</div>
+          <div class="grade-badge grade-b">B 级</div>
+          <div class="grade-desc">整体良好，局部优化</div>
+        </div>
+        <div class="score-breakdown">
+          <table>
+            <thead>
+              <tr>
+                <th>维度</th>
+                <th>得分</th>
+                <th>权重</th>
+                <th>加权得分</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>内容质量</td>
+                <td><span class="score-bar" style="width:80px"></span>80</td>
+                <td>35%</td>
+                <td>28.0</td>
+              </tr>
+              <tr>
+                <td>发布表现</td>
+                <td><span class="score-bar" style="width:75px"></span>75</td>
+                <td>35%</td>
+                <td>26.25</td>
+              </tr>
+              <tr>
+                <td>账号定位</td>
+                <td><span class="score-bar" style="width:79px"></span>79</td>
+                <td>30%</td>
+                <td>23.7</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 区块3：各维度评分（雷达图） -->
+    <div class="section">
+      <div class="section-title">各维度评分</div>
+      <div class="radar-section">
+        <div class="radar-chart">
+          <!--
+            雷达图坐标计算（科技前沿得分：内容80/表现75/定位79）
+            圆心(150,150)，半径R=120，三维度间隔120度
+            内容质量(80): x=150, y=150-120*0.8=54 → (150, 54)
+            发布表现(75): x=150+120*0.75*0.866=227.9, y=150+120*0.75*0.5=195 → (227.9, 195)
+            账号定位(79): x=150-120*0.79*0.866=67.9, y=150+120*0.79*0.5=197.4 → (67.9, 197.4)
+          -->
+          <svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="150,120 176,135 150,150 124,135" fill="none" stroke="#ecf0f1" stroke-width="1" transform="rotate(-90 150 150)"/>
+            <polygon points="150,90 202,120 150,150 98,120" fill="none" stroke="#ecf0f1" stroke-width="1" transform="rotate(-90 150 150)"/>
+            <polygon points="150,60 228,105 150,150 72,105" fill="none" stroke="#ecf0f1" stroke-width="1" transform="rotate(-90 150 150)"/>
+            <polygon points="150,30 253.9,210 150,150 46.1,210" fill="none" stroke="#bdc3c7" stroke-width="1.5" transform="rotate(-90 150 150)"/>
+            <line x1="150" y1="150" x2="150" y2="30" stroke="#bdc3c7" stroke-width="1"/>
+            <line x1="150" y1="150" x2="253.9" y2="210" stroke="#bdc3c7" stroke-width="1"/>
+            <line x1="150" y1="150" x2="46.1" y2="210" stroke="#bdc3c7" stroke-width="1"/>
+            <polygon points="150,54 227.9,195 67.9,197.4"
+                     fill="rgba(52, 152, 219, 0.2)"
+                     stroke="#3498db"
+                     stroke-width="2"/>
+            <circle cx="150" cy="54" r="4" fill="#3498db"/>
+            <circle cx="227.9" cy="195" r="4" fill="#3498db"/>
+            <circle cx="67.9" cy="197.4" r="4" fill="#3498db"/>
+            <text x="150" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e50">内容质量</text>
+            <text x="270" y="225" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e50">发布表现</text>
+            <text x="30" y="225" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e50">账号定位</text>
+            <text x="150" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#3498db">80</text>
+            <text x="236" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="#3498db">75</text>
+            <text x="60" y="203" text-anchor="middle" font-size="12" font-weight="700" fill="#3498db">79</text>
+          </svg>
+        </div>
+        <div class="radar-details">
+          <div class="detail-item">
+            <div class="detail-label">内容质量</div>
+            <div class="detail-score">80 / 100</div>
+            <div class="detail-sub">标题分析 + 正文结构 + 选题方向</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">发布表现</div>
+            <div class="detail-score">75 / 100</div>
+            <div class="detail-sub">发布节奏 + 互动数据</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">账号定位</div>
+            <div class="detail-score">79 / 100</div>
+            <div class="detail-sub">清晰度 + 人群 + 调性 + 差异化</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 区块4：问题清单 -->
+    <div class="section">
+      <div class="section-title">问题清单</div>
+
+      <!-- P0 问题 -->
+      <div class="issue-group">
+        <div class="issue-group-title">
+          <span class="severity-tag tag-p0">P0</span>
+          立即修改（1 项）
+        </div>
+        <div class="issue-card p0">
+          <div class="issue-header">
+            <span class="issue-id">C-001</span>
+            <span class="issue-dimension">内容质量 / 标题长度</span>
+          </div>
+          <div class="issue-desc">标题长度普遍超过30字，移动端显示不全，影响打开率</div>
+          <div class="issue-detail">
+            <div><span class="detail-key">当前值：</span><span class="detail-val">平均29字，55%超过30字</span></div>
+            <div><span class="detail-key">基准值：</span><span class="detail-val">15-25字为优</span></div>
+            <div><span class="detail-key">影响范围：</span><span class="detail-val">影响55%的文章（10/18篇）</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- P1 问题 -->
+      <div class="issue-group">
+        <div class="issue-group-title">
+          <span class="severity-tag tag-p1">P1</span>
+          本月优化（2 项）
+        </div>
+        <div class="issue-card p1">
+          <div class="issue-header">
+            <span class="issue-id">PERF-001</span>
+            <span class="issue-dimension">发布表现 / 互动率</span>
+          </div>
+          <div class="issue-desc">互动率仅1.9%，低于行业基准3%，用户参与度不足</div>
+          <div class="issue-detail">
+            <div><span class="detail-key">当前值：</span><span class="detail-val">平均互动率1.9%</span></div>
+            <div><span class="detail-key">基准值：</span><span class="detail-val">互动率≥3%为优</span></div>
+            <div><span class="detail-key">影响范围：</span><span class="detail-val">影响全部18篇文章</span></div>
+          </div>
+        </div>
+        <div class="issue-card p1">
+          <div class="issue-header">
+            <span class="issue-id">POS-001</span>
+            <span class="issue-dimension">账号定位 / 差异化</span>
+          </div>
+          <div class="issue-desc">与同类科技资讯账号相比，差异化记忆点不足，辨识度偏低</div>
+          <div class="issue-detail">
+            <div><span class="detail-key">当前值：</span><span class="detail-val">6维度中仅2维有差异化</span></div>
+            <div><span class="detail-key">基准值：</span><span class="detail-val">至少3维有差异化为合格</span></div>
+            <div><span class="detail-key">影响范围：</span><span class="detail-val">影响账号整体辨识度</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- P2 问题 -->
+      <div class="issue-group">
+        <div class="issue-group-title">
+          <span class="severity-tag tag-p2">P2</span>
+          长期迭代（2 项）
+        </div>
+        <div class="issue-card p2">
+          <div class="issue-header">
+            <span class="issue-id">C-005</span>
+            <span class="issue-dimension">内容质量 / 结尾引导</span>
+          </div>
+          <div class="issue-desc">结尾引导方式单一，仅使用"关注"类引导，缺乏互动和转发引导</div>
+          <div class="issue-detail">
+            <div><span class="detail-key">当前值：</span><span class="detail-val">仅1种结尾引导（关注引导）</span></div>
+            <div><span class="detail-key">基准值：</span><span class="detail-val">≥3种引导方式为优</span></div>
+            <div><span class="detail-key">影响范围：</span><span class="detail-val">影响72%的文章（13/18篇）</span></div>
+          </div>
+        </div>
+        <div class="issue-card p2">
+          <div class="issue-header">
+            <span class="issue-id">PERF-003</span>
+            <span class="issue-dimension">发布表现 / 发布时间</span>
+          </div>
+          <div class="issue-desc">发布时间分散在全天多个时段，未形成固定发布节奏</div>
+          <div class="issue-detail">
+            <div><span class="detail-key">当前值：</span><span class="detail-val">分布在6个不同时段</span></div>
+            <div><span class="detail-key">基准值：</span><span class="detail-val">≥70%集中在2个高效时段为优</span></div>
+            <div><span class="detail-key">影响范围：</span><span class="detail-val">影响用户阅读习惯培养</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 区块5：改进建议 -->
+    <div class="section">
+      <div class="section-title">改进建议</div>
+
+      <!-- 战略级建议 R-001 -->
+      <div class="recommendation-strategic">
+        <div class="rec-header">
+          <span class="rec-id">R-001</span>
+          <span class="rec-direction">优化标题策略，提升打开率</span>
+        </div>
+        <div class="rec-meta">
+          <div><strong>对应问题：</strong>C-001</div>
+          <div><strong>预期效果：</strong>打开率提升20%-30%</div>
+          <div><strong>所需资源：</strong>运营人员1名，2周</div>
+        </div>
+      </div>
+      <div class="recommendation-tactical">
+        <div class="rec-header">
+          <span class="rec-id">R-001-T1</span>
+          <span class="quickwin-badge">Quick Win</span>
+        </div>
+        <div style="font-weight:600; margin-bottom:8px;">标题控制在15-25字</div>
+        <div class="issue-detail">
+          <div><span class="detail-key">具体参数：</span><span class="detail-val">数字型标题占比30%-50%，疑问句占比20%-30%</span></div>
+          <div><span class="detail-key">执行时间：</span><span class="detail-val">即日起每篇发布前检查</span></div>
+          <div><span class="detail-key">验证方式：</span><span class="detail-val">2周后对比打开率变化</span></div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); margin-top:8px;">预计见效周期：1-2周</div>
+      </div>
+      <div class="recommendation-tactical">
+        <div class="rec-header">
+          <span class="rec-id">R-001-T2</span>
+        </div>
+        <div style="font-weight:600; margin-bottom:8px;">建立标题AB测试机制</div>
+        <div class="issue-detail">
+          <div><span class="detail-key">具体参数：</span><span class="detail-val">每篇准备2个标题，团队投票选择</span></div>
+          <div><span class="detail-key">执行时间：</span><span class="detail-val">本周起建立标题素材库</span></div>
+          <div><span class="detail-key">验证方式：</span><span class="detail-val">1个月后对比标题得分</span></div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); margin-top:8px;">预计见效周期：3-4周</div>
+      </div>
+
+      <!-- 战略级建议 R-002 -->
+      <div class="recommendation-strategic">
+        <div class="rec-header">
+          <span class="rec-id">R-002</span>
+          <span class="rec-direction">提升互动率，增强用户粘性</span>
+        </div>
+        <div class="rec-meta">
+          <div><strong>对应问题：</strong>PERF-001, C-005</div>
+          <div><strong>预期效果：</strong>互动率从1.9%提升至3%以上</div>
+          <div><strong>所需资源：</strong>运营人员1名，4周</div>
+        </div>
+      </div>
+      <div class="recommendation-tactical">
+        <div class="rec-header">
+          <span class="rec-id">R-002-T1</span>
+          <span class="quickwin-badge">Quick Win</span>
+        </div>
+        <div style="font-weight:600; margin-bottom:8px;">优化结尾互动引导，增加提问式结尾</div>
+        <div class="issue-detail">
+          <div><span class="detail-key">具体参数：</span><span class="detail-val">每篇结尾增加1个互动问题，引导评论区讨论</span></div>
+          <div><span class="detail-key">执行时间：</span><span class="detail-val">即日起每篇发布前添加</span></div>
+          <div><span class="detail-key">验证方式：</span><span class="detail-val">2周后对比评论数变化</span></div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); margin-top:8px;">预计见效周期：1-2周</div>
+      </div>
+      <div class="recommendation-tactical">
+        <div class="rec-header">
+          <span class="rec-id">R-002-T2</span>
+        </div>
+        <div style="font-weight:600; margin-bottom:8px;">建立固定互动栏目"本周话题"</div>
+        <div class="issue-detail">
+          <div><span class="detail-key">具体参数：</span><span class="detail-val">每周五发布1篇互动话题文章，精选评论下期展示</span></div>
+          <div><span class="detail-key">执行时间：</span><span class="detail-val">下月起每周五固定发布</span></div>
+          <div><span class="detail-key">验证方式：</span><span class="detail-val">1个月后对比互动率</span></div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); margin-top:8px;">预计见效周期：4-6周</div>
+      </div>
+
+      <!-- 战略级建议 R-003 -->
+      <div class="recommendation-strategic">
+        <div class="rec-header">
+          <span class="rec-id">R-003</span>
+          <span class="rec-direction">打造差异化记忆点，提升账号辨识度</span>
+        </div>
+        <div class="rec-meta">
+          <div><strong>对应问题：</strong>POS-001</div>
+          <div><strong>预期效果：</strong>差异化维度从2维提升至4维，用户辨识度提升</div>
+          <div><strong>所需资源：</strong>运营+设计各1名，6周</div>
+        </div>
+      </div>
+      <div class="recommendation-tactical">
+        <div class="rec-header">
+          <span class="rec-id">R-003-T1</span>
+        </div>
+        <div style="font-weight:600; margin-bottom:8px;">打造专属视觉符号和固定栏目体系</div>
+        <div class="issue-detail">
+          <div><span class="detail-key">具体参数：</span><span class="detail-val">设计统一封面模板，建立"科技早报""深度解读""产品测评"3个固定栏目</span></div>
+          <div><span class="detail-key">执行时间：</span><span class="detail-val">本月完成视觉设计，下月启用</span></div>
+          <div><span class="detail-key">验证方式：</span><span class="detail-val">2个月后调研用户辨识度</span></div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); margin-top:8px;">预计见效周期：6-8周</div>
+      </div>
+    </div>
+
+    <!-- 区块6：亮点清单 -->
+    <div class="section">
+      <div class="section-title">亮点清单</div>
+
+      <div class="highlight-card">
+        <div class="highlight-dimension">内容质量 / 原创性</div>
+        <div class="highlight-desc">原创占比达85%，远超70%行业基准</div>
+        <div class="highlight-evidence">18篇文章中15篇为原创标记，原创内容质量稳定</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-dimension">内容质量 / 正文结构</div>
+        <div class="highlight-desc">正文结构清晰，平均每篇使用4.2个小标题</div>
+        <div class="highlight-evidence">段落长度集中在80-180字，阅读体验良好，多媒体平均每篇6个</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-dimension">发布表现 / 发布频率</div>
+        <div class="highlight-desc">发布频率稳定，平均每周2.5篇，CV仅0.35</div>
+        <div class="highlight-evidence">60天内发布18篇，无断更，发布间隔变异系数0.35（≤0.4为优）</div>
+      </div>
+    </div>
+
+    <!-- 附录：数据明细 -->
+    <div class="section">
+      <div class="section-title">附录：数据明细</div>
+      <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+        以下为本次诊断的数据明细，供参考和存档。
+      </p>
+      <table class="appendix-table">
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>文章标题</th>
+            <th>发布时间</th>
+            <th>字数</th>
+            <th>阅读量</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>AI大模型2026年中盘点：5个趋势值得关注</td><td>2026-06-28 20:00</td><td>2850</td><td>12,500</td></tr>
+          <tr><td>2</td><td>深度解读：GPT-5发布背后的技术突破与行业影响</td><td>2026-06-25 19:30</td><td>3680</td><td>18,200</td></tr>
+          <tr><td>3</td><td>为什么你的AI应用总是做不起来？3个关键问题</td><td>2026-06-21 20:15</td><td>2100</td><td>9,800</td></tr>
+          <tr><td>4</td><td>2026年Q2科技融资报告：AI赛道继续领跑</td><td>2026-06-18 18:00</td><td>3200</td><td>15,600</td></tr>
+          <tr><td>5</td><td>产品测评：5款主流AI编程工具横向对比</td><td>2026-06-14 20:00</td><td>4500</td><td>22,300</td></tr>
+          <tr><td colspan="5" style="text-align:center; color:var(--text-light);">……（共18篇，此处展示前5篇）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+      <p>本报告由微信公众号运营分析诊断 Skill (v1.1.0) 自动生成</p>
+      <p>报告日期：2026-07-06 | 诊断级别：标准诊断</p>
+    </div>
+
+  </div>
+</body>
+</html>
